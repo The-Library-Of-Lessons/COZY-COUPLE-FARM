@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#84cc16" />
+      <stop offset="100%" stop-color="#15803d" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)" />
+  <circle cx="396" cy="112" r="52" fill="#fde047" />
+  <ellipse cx="256" cy="435" rx="320" ry="165" fill="url(#hill)" />
+  <rect x="148" y="218" width="164" height="122" rx="12" fill="#fff7e6" stroke="#78350f" stroke-width="10" />
+  <polygon points="124,228 230,136 336,228" fill="#dc2626" stroke="#78350f" stroke-width="10" stroke-linejoin="round" />
+  <rect x="208" y="268" width="44" height="72" rx="8" fill="#92400e" />
+  <rect x="166" y="246" width="30" height="30" rx="6" fill="#fef08a" stroke="#78350f" stroke-width="6" />
+  <rect x="266" y="246" width="30" height="30" rx="6" fill="#fef08a" stroke="#78350f" stroke-width="6" />
+  <path d="M230 208c-14-14-34-4-34 12 0 18 34 36 34 36s34-18 34-36c0-16-20-26-34-12z" fill="#f43f5e" />
+  <circle cx="388" cy="316" r="46" fill="#16a34a" />
+  <circle cx="412" cy="330" r="34" fill="#22c55e" />
+  <rect x="382" y="346" width="16" height="44" rx="6" fill="#78350f" />
+</svg>

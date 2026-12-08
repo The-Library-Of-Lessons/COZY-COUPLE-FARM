@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4ca638" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cozy Farm" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <title>Cozy Couple Farm 3D</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Portrait Orientation Hint (Mobile Landscape First) -->
+  <div id="rotate-overlay" class="enforce-landscape fixed inset-0 z-50 bg-sky-900/90 backdrop-blur-md flex-col items-center justify-center p-6 text-center text-white">
+    <div class="text-5xl mb-3">📱🔄</div>
+    <h2 class="font-display text-2xl font-bold mb-2">Rotate to Landscape</h2>
+    <p class="text-sky-100 text-sm max-w-xs mb-5">Cozy Couple Farm is designed for two-thumb landscape play with the virtual joystick on the left and farm actions on the right.</p>
+    <button id="dismiss-rotate-btn" type="button" class="px-4 py-2 rounded-full bg-white/20 border border-white/40 text-xs font-semibold text-white min-h-[44px]">Continue in Portrait Anyway</button>
+  </div>
+
+  <!-- Welcome / Join Couple Farm Modal -->
+  <div id="lobby-modal" class="modal-scroll-overlay fixed inset-0 z-40 bg-emerald-950/65 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-3 overflow-y-auto">
+    <div class="wood-card lobby-card rounded-3xl w-full max-w-2xl p-3 sm:p-5 text-amber-950 my-auto">
+      <div class="lobby-header flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-2xl sm:text-3xl leading-none">🌾🏡❤️</span>
+          <div class="min-w-0">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold uppercase tracking-wider">2-Player Co-op 3D</span>
+            <h1 class="font-display text-xl sm:text-3xl font-bold text-emerald-800 leading-tight truncate">Cozy Couple Farm 3D</h1>
+          </div>
+        </div>
+        <button id="lobby-fullscreen-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-sm min-h-[36px] whitespace-nowrap">
+          ⛶ Fullscreen
+        </button>
+      </div>
+
+      <div class="lobby-grid grid grid-cols-2 gap-2 sm:gap-3 mb-2 sm:mb-3">
+        <div>
+          <label for="player-name-input" class="block text-[11px] font-bold text-amber-900 mb-0.5">Your Character Name</label>
+          <input id="player-name-input" type="text" maxlength="18" value="Adrian" placeholder="e.g. Adrian or Jenniva" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-amber-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:border-emerald-500 min-h-[38px] sm:min-h-[44px]" />
+        </div>
+        <div>
+          <label for="farm-code-input" class="block text-[11px] font-bold text-amber-900 mb-0.5">Private Couple Farm Code</label>
+          <div class="flex gap-1.5">
+            <input id="farm-code-input" type="text" maxlength="12" value="LOVE" placeholder="LOVE" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-amber-300 bg-white text-xs sm:text-sm font-bold uppercase tracking-widest focus:outline-none focus:border-emerald-500 min-h-[38px] sm:min-h-[44px]" />
+            <button id="random-code-btn" type="button" title="Generate new code" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-sm font-bold min-h-[38px] sm:min-h-[44px]">🎲</button>
+          </div>
+          <p id="code-detect-hint" class="text-[10px] sm:text-[11px] font-semibold text-emerald-700 mt-0.5 min-h-[14px]"></p>
+        </div>
+      </div>
+
+      <!-- Outfit Color & Hat Picker -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-2 sm:mb-3">
+        <div>
+          <div class="text-[11px] font-bold text-amber-900 mb-1">Outfit Color</div>
+          <div id="color-picker" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold text-amber-900 mb-1">Cute Accessory</div>
+          <div id="hat-picker" class="flex items-center gap-1 flex-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Live Partner Room Detection -->
+      <div id="open-rooms-panel" class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/85 p-2 mb-2 sm:mb-3">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-[11px] font-bold text-emerald-900">📡 Active Couple Rooms</span>
+          <span id="open-rooms-badge" class="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-bold">Listening...</span>
+        </div>
+        <div id="open-rooms-list" class="space-y-1 max-h-20 sm:max-h-28 overflow-y-auto">
+          <div class="text-[11px] font-semibold text-emerald-800/80 py-0.5">Checking for active partner rooms...</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mb-1.5">
+        <button id="create-room-btn" type="button" class="w-full py-2 px-2 sm:px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-display font-bold text-xs sm:text-base shadow-md transition min-h-[42px] sm:min-h-[44px]">
+          🏡 Create Room
+        </button>
+        <button id="join-room-btn" type="button" class="w-full py-2 px-2 sm:px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-display font-bold text-xs sm:text-base shadow-md transition min-h-[42px] sm:min-h-[44px]">
+          🤝 Join Code
+        </button>
+        <button id="play-offline-btn" type="button" class="w-full py-2 px-2 sm:px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition min-h-[42px] sm:min-h-[44px]">
+          🧸 Demo Mode
+        </button>
+      </div>
+      <p id="lobby-status" class="text-center text-xs font-semibold text-rose-700 mt-1 min-h-[16px]"></p>
+    </div>
+  </div>
+
+  <!-- Main In-Game HUD -->
+  <div id="hud-layer" class="hidden">
+    <!-- Top Bar -->
+    <div class="fixed top-2 left-2 right-2 flex items-start justify-between gap-2">
+      <!-- Left: Farm Code, Coins, Hearts, Level, Partner Status -->
+      <div class="flex flex-wrap items-center gap-1.5 pointer-auto">
+        <button id="copy-code-btn" type="button" class="glass-pill rounded-full px-3 py-1 flex items-center gap-1.5 text-xs font-bold text-emerald-900 active:scale-95">
+          <span>🏡</span>
+          <span id="hud-farm-code">LOVE</span>
+          <span id="hud-net-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+
+        <div class="glass-pill rounded-full px-3 py-1 flex items-center gap-1.5 text-xs font-bold text-amber-900">
+          <span>🪙</span>
+          <span id="hud-coins">150</span>
+        </div>
+
+        <button id="open-milestones-btn" type="button" class="glass-pill rounded-full px-2.5 py-1 flex items-center gap-1 text-xs font-bold text-rose-700 active:scale-95" title="Couple Milestones & Love Meter">
+          <span>💖</span>
+          <span id="hud-hearts">0</span>
+        </button>
+
+        <div id="hud-atmosphere-pill" class="glass-pill rounded-full px-2.5 py-1 flex items-center gap-1 text-xs font-bold text-sky-950" title="Living World Time & Weather">
+          <span id="hud-time-icon">☀️</span>
+          <span id="hud-time-label" class="hidden md:inline">Day</span>
+          <span class="opacity-40">•</span>
+          <span id="hud-weather-icon">☀️</span>
+          <span id="hud-weather-label" class="hidden md:inline">Clear</span>
+        </div>
+
+        <div class="glass-pill rounded-full px-3 py-1 flex items-center gap-2 text-xs font-bold text-indigo-950">
+          <span id="hud-level-badge" class="font-display text-emerald-700">Lv 1</span>
+          <div class="w-14 sm:w-24 h-2 rounded-full bg-amber-200 overflow-hidden">
+            <div id="hud-xp-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="hud-xp-text" class="text-[10px] text-amber-800 hidden sm:inline">0/100</span>
+        </div>
+
+        <div id="hud-partner-pill" class="glass-pill rounded-full px-2.5 py-1 flex items-center gap-1.5 text-xs font-semibold text-rose-700">
+          <span>❤️</span>
+          <span id="hud-partner-status">Share code: LOVE</span>
+        </div>
+      </div>
+
+      <!-- Right: Quick Buttons (Barn, Shop, Look, Theme, Quality, Fullscreen, Audio, Menu) -->
+      <div class="flex items-center gap-1 sm:gap-1.5 pointer-auto flex-wrap justify-end">
+        <button id="open-barn-btn" type="button" class="glass-pill rounded-full px-2.5 sm:px-3 py-1 text-xs font-bold text-amber-950 flex items-center gap-1 active:scale-95 min-h-[34px]">
+          <span>🧺</span><span class="hidden sm:inline">Barn</span>
+          <span id="hud-barn-count" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px]">0</span>
+        </button>
+        <button id="open-shop-btn" type="button" class="glass-pill rounded-full px-2.5 sm:px-3 py-1 text-xs font-bold text-emerald-950 flex items-center gap-1 active:scale-95 min-h-[34px]">
+          <span>🛒</span><span class="hidden sm:inline">Shop</span>
+        </button>
+        <button id="open-wardrobe-btn" type="button" class="glass-pill rounded-full px-2 h-8 flex items-center justify-center gap-1 text-xs font-bold text-rose-800 active:scale-95" title="Appearance Wardrobe">
+          <span>👗</span><span class="hidden md:inline">Look</span>
+        </button>
+        <button id="cycle-theme-btn" type="button" class="glass-pill rounded-full px-2 h-8 flex items-center justify-center gap-1 text-xs font-bold text-amber-950 active:scale-95" title="Switch World Theme">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-name" class="hidden md:inline">Meadow</span>
+        </button>
+        <button id="cycle-quality-btn" type="button" class="glass-pill rounded-full px-2 h-8 flex items-center justify-center gap-1 text-xs font-bold text-emerald-950 active:scale-95" title="Graphics Quality: Cozy">
+          <span id="quality-icon">🌿</span>
+          <span id="quality-name" class="hidden lg:inline">Cozy</span>
+        </button>
+        <button id="toggle-fullscreen-btn" type="button" class="glass-pill rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold text-emerald-900 active:scale-95" title="Enter Fullscreen">⛶</button>
+        <button id="toggle-audio-btn" type="button" class="glass-pill rounded-full w-8 h-8 flex items-center justify-center text-sm active:scale-95" title="Toggle Sound">🔊</button>
+        <button id="open-lobby-btn" type="button" class="glass-pill rounded-full w-8 h-8 flex items-center justify-center text-sm active:scale-95" title="Farm Menu">⚙️</button>
+      </div>
+    </div>
+
+    <!-- Floating World Popups (+Coins / +XP / +Hearts) -->
+    <div id="floating-popups" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+    <!-- Center-Top Toast & Target Info Banner -->
+    <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 pointer-events-none z-20"></div>
+
+    <!-- Off-screen Partner Pointer -->
+    <div id="partner-pointer" class="hidden fixed z-20 pointer-events-none px-2.5 py-1 rounded-full bg-rose-500 text-white text-[11px] font-bold shadow-lg flex items-center gap-1.5 border-2 border-white">
+      <span id="partner-pointer-arrow" class="inline-block font-bold">➤</span>
+      <span id="partner-pointer-name">Partner</span>
+    </div>
+
+    <!-- Bottom-Left: Virtual Joystick -->
+    <div id="joystick-zone" class="joystick-zone pointer-auto">
+      <div id="joystick-knob" class="joystick-knob"></div>
+    </div>
+
+    <!-- Bottom-Center: Seed Selection Bar -->
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 pointer-auto flex items-center gap-1.5 glass-pill rounded-2xl px-2 py-1.5 max-w-[44vw] sm:max-w-[54vw] overflow-x-auto no-scrollbar">
+      <div id="seed-bar" class="flex items-center gap-1.5"></div>
+    </div>
+
+    <!-- Fishing Timing Bar Overlay -->
+    <div id="fishing-overlay" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-25 pointer-auto w-[92vw] max-w-sm">
+      <div class="wood-card rounded-3xl p-3.5 text-amber-950 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div id="fishing-status" class="text-xs font-bold text-sky-900">🌊 Casting line...</div>
+          <button id="cancel-fishing-btn" type="button" class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 text-[11px] font-bold">Cancel</button>
+        </div>
+        <div id="fishing-track" class="relative h-7 rounded-full bg-sky-950/85 border-2 border-sky-300 overflow-hidden mb-2">
+          <div id="fishing-zone" class="absolute top-0 bottom-0 rounded-full bg-emerald-400/80 border-2 border-white" style="left: 20%; width: 26%"></div>
+          <div id="fishing-fish" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 text-lg leading-none" style="left: 50%">🐟</div>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-amber-200 overflow-hidden mb-2.5">
+          <div id="fishing-progress" class="h-full bg-amber-500 transition-all duration-75" style="width: 0%"></div>
+        </div>
+        <button id="reel-btn" type="button" class="w-full py-2.5 rounded-2xl bg-sky-600 active:bg-sky-700 active:scale-95 text-white font-display font-bold text-sm shadow-md min-h-[44px]">
+          🎣 HOLD TO REEL
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom-Right: Emotes + Main Contextual Action Button -->
+    <div class="fixed right-4 bottom-4 flex flex-col items-end gap-2 pointer-auto" style="right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));">
+      <!-- Expandable 10-Emote Wheel -->
+      <div id="emote-wheel" class="hidden wood-card rounded-2xl p-2 grid grid-cols-5 gap-1.5 shadow-xl"></div>
+
+      <!-- Compact Emote Strip + Wheel Toggle + Quick Chat -->
+      <div id="emote-strip" class="flex flex-wrap justify-end items-center gap-1 max-w-[210px] sm:max-w-none">
+        <button id="quick-chat-btn" type="button" class="glass-pill w-9 h-9 rounded-full text-sm flex items-center justify-center active:scale-90" title="Quick Chat">💬</button>
+      </div>
+
+      <!-- Context Target Label + Hold Hands + Big Action Button -->
+      <div class="flex items-center gap-2">
+        <button id="hold-hands-btn" type="button" class="hidden glass-pill rounded-full px-3 py-1.5 text-xs font-bold text-rose-700 border-rose-300 active:scale-95 min-h-[36px] whitespace-nowrap">
+          🤝 Hold Hands
+        </button>
+        <div id="context-pill" class="glass-pill rounded-xl px-2.5 py-1 text-[11px] font-bold text-amber-950 max-w-[140px] text-right leading-tight">
+          Walk near a plot
+        </div>
+        <button id="main-action-btn" type="button" class="action-btn w-20 h-20 rounded-full flex flex-col items-center justify-center text-white font-display">
+          <span id="action-icon" class="text-2xl leading-none">🐾</span>
+          <span id="action-label" class="text-xs font-bold mt-0.5 tracking-wide">Explore</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barn & Quick Sell Modal -->
+  <div id="barn-modal" class="modal-scroll-overlay hidden fixed inset-0 z-30 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="wood-card rounded-3xl w-full max-w-md p-4 text-amber-950">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display text-xl font-bold text-amber-900">🧺 Shared Couple Barn</h2>
+        <button id="close-barn-btn" type="button" class="w-9 h-9 rounded-full bg-amber-200 font-bold text-amber-900">✕</button>
+      </div>
+      <div id="barn-list" class="space-y-2 max-h-56 overflow-y-auto mb-3"></div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-200">
+        <div class="text-xs font-bold text-amber-800">Total Value: <span id="barn-total-val" class="text-emerald-700">0</span> 🪙</div>
+        <button id="sell-all-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm active:scale-95 min-h-[44px]">Sell All Harvest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Modal (Seeds, Trees, Upgrades) -->
+  <div id="shop-modal" class="modal-scroll-overlay hidden fixed inset-0 z-30 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="wood-card rounded-3xl w-full max-w-md p-4 text-amber-950">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h2 class="font-display text-xl font-bold text-emerald-800">🛒 Farm &amp; Orchard Shop</h2>
+          <p class="text-[11px] text-amber-800">Shared Wallet: <span id="shop-coins" class="font-bold">150</span> 🪙 • Level <span id="shop-level" class="font-bold">1</span></p>
+        </div>
+        <button id="close-shop-btn" type="button" class="w-9 h-9 rounded-full bg-amber-200 font-bold text-amber-900">✕</button>
+      </div>
+      <div id="shop-tabs" class="grid grid-cols-4 gap-1 mb-2.5">
+        <button type="button" data-tab="seeds" class="shop-tab-btn px-2 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold min-h-[38px]">🌱 Seeds</button>
+        <button type="button" data-tab="trees" class="shop-tab-btn px-2 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-[11px] font-bold min-h-[38px]">🌳 Trees</button>
+        <button type="button" data-tab="animals" class="shop-tab-btn px-2 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-[11px] font-bold min-h-[38px]">🐾 Animals</button>
+        <button type="button" data-tab="upgrades" class="shop-tab-btn px-2 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-[11px] font-bold min-h-[38px]">🛠️ Upgrades</button>
+      </div>
+      <div id="shop-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Wardrobe / Appearance Editor Modal -->
+  <div id="wardrobe-modal" class="modal-scroll-overlay hidden fixed inset-0 z-30 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="wood-card rounded-3xl w-full max-w-md p-4 text-amber-950">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="font-display text-xl font-bold text-rose-700">👗 Appearance Wardrobe</h2>
+          <p class="text-[11px] text-amber-800">Changes sync live to your partner!</p>
+        </div>
+        <button id="close-wardrobe-btn" type="button" class="w-9 h-9 rounded-full bg-amber-200 font-bold text-amber-900">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="wardrobe-name-input" class="block text-xs font-bold text-amber-900 mb-1">Character Name</label>
+          <input id="wardrobe-name-input" type="text" maxlength="18" class="w-full px-3 py-2 rounded-xl border-2 border-amber-300 bg-white text-sm font-semibold focus:outline-none focus:border-emerald-500 min-h-[42px]" />
+        </div>
+        <div>
+          <div class="text-xs font-bold text-amber-900 mb-1.5">Outfit Color</div>
+          <div id="wardrobe-color-picker" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-amber-900 mb-1.5">Headwear</div>
+          <div id="wardrobe-hat-picker" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+        <button id="save-wardrobe-btn" type="button" class="w-full py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-display font-bold text-sm shadow-md active:scale-95 min-h-[44px]">✨ Save Look</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Couple Milestones & Love Meter Modal -->
+  <div id="milestones-modal" class="modal-scroll-overlay hidden fixed inset-0 z-30 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="wood-card rounded-3xl w-full max-w-md p-4 text-amber-950">
+      <div class="flex items-center justify-between mb-2.5">
+        <div>
+          <h2 class="font-display text-xl font-bold text-rose-700">💖 Couple Life &amp; Milestones</h2>
+          <p class="text-[11px] text-amber-800">Shared memories, Love Meter &amp; special unlocks</p>
+        </div>
+        <button id="close-milestones-btn" type="button" class="w-9 h-9 rounded-full bg-amber-200 font-bold text-amber-900">✕</button>
+      </div>
+      <div id="couple-tier-card" class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-3 mb-2.5"></div>
+      <div id="couple-stats-row" class="grid grid-cols-4 gap-1.5 mb-2.5 text-center"></div>
+      <div id="milestones-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Quick Chat Modal -->
+  <div id="chat-modal" class="modal-scroll-overlay hidden fixed inset-0 z-30 bg-black/40 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="wood-card rounded-3xl w-full max-w-sm p-4 text-amber-950">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-display text-lg font-bold text-rose-700">💬 Say Something Cute</h2>
+        <button id="close-chat-btn" type="button" class="w-8 h-8 rounded-full bg-amber-200 font-bold text-xs">✕</button>
+      </div>
+      <div id="preset-chat-list" class="grid grid-cols-2 gap-1.5 mb-2.5"></div>
+      <form id="custom-chat-form" class="flex gap-1.5">
+        <input id="custom-chat-input" type="text" maxlength="28" placeholder="Short bubble..." class="flex-1 px-3 py-1.5 rounded-xl border-2 border-amber-300 bg-white text-xs font-semibold min-h-[44px]" />
+        <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold min-h-[44px]">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- iOS Safari Fullscreen / Add to Home Screen Guide Modal -->
+  <div id="ios-fullscreen-modal" class="modal-scroll-overlay hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="wood-card rounded-3xl w-full max-w-sm p-4 text-amber-950">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-display text-lg font-bold text-emerald-800">📱 iPhone Fullscreen Mode</h2>
+        <button id="close-ios-fs-btn" type="button" class="w-8 h-8 rounded-full bg-amber-200 font-bold text-xs">✕</button>
+      </div>
+      <p class="text-xs text-amber-900 mb-2.5">Safari on iPhone only hides the address bar when launched from your Home Screen:</p>
+      <ol class="text-xs font-semibold text-amber-950 space-y-1.5 mb-3 list-decimal list-inside bg-amber-50/90 rounded-2xl p-2.5 border border-amber-200">
+        <li>Tap Safari's <strong>Share</strong> button (⬆️).</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Open <strong>Cozy Farm</strong> from your Home Screen for full-screen landscape!</li>
+      </ol>
+      <button type="button" onclick="document.getElementById('ios-fullscreen-modal').classList.add('hidden')" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-display font-bold text-sm min-h-[42px]">Got it!</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

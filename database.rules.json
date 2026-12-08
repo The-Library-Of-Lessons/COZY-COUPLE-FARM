@@ -1,0 +1,272 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "couple_farms": {
+      ".read": false,
+      ".write": false,
+      "$farmCode": {
+        ".read": "$farmCode.matches(/^[A-Z0-9]{3,12}$/)",
+        ".write": "$farmCode.matches(/^[A-Z0-9]{3,12}$/)",
+        ".validate": "newData.hasChildren(['schemaVersion', 'meta'])",
+        "schemaVersion": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+        },
+        "meta": {
+          ".validate": "newData.hasChildren(['farmName', 'level', 'xp', 'coins', 'hearts'])",
+          "farmName": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32"
+          },
+          "level": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50"
+          },
+          "xp": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "coins": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "hearts": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "createdAt": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() > 0)"
+          },
+          "hoeLevel": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 1 && newData.val() <= 3)"
+          },
+          "waterLevel": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 1 && newData.val() <= 3)"
+          },
+          "landTier": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 3)"
+          },
+          "rodLevel": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 1 && newData.val() <= 3)"
+          },
+          "totalHarvests": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+          },
+          "totalHugs": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+          },
+          "totalFish": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "players": {
+          "$pid": {
+            ".validate": "$pid.matches(/^p_[a-zA-Z0-9_-]{4,24}$/) && newData.hasChildren(['name', 'color', 'hat', 'x', 'z', 'rotY', 'anim', 'lastSeen'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"
+            },
+            "color": {
+              ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 9"
+            },
+            "hat": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+            },
+            "location": {
+              ".validate": "!newData.exists() || (newData.isString() && (newData.val() === 'exterior' || newData.val() === 'interior'))"
+            },
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 60"
+            },
+            "z": {
+              ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 60"
+            },
+            "rotY": {
+              ".validate": "newData.isNumber() && newData.val() >= -10 && newData.val() <= 10"
+            },
+            "anim": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+            },
+            "emote": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 12)"
+            },
+            "emoteAt": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "chat": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 40)"
+            },
+            "chatAt": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "holdingWith": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 28)"
+            },
+            "lastSeen": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "plots": {
+          "$plotId": {
+            ".validate": "$plotId.matches(/^plot_[0-9]+_[0-9]+$/) && newData.hasChildren(['state'])",
+            "state": {
+              ".validate": "newData.isString() && (newData.val() === 'grass' || newData.val() === 'tilled' || newData.val() === 'planted')"
+            },
+            "cropId": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 24)"
+            },
+            "plantedAt": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "watered": {
+              ".validate": "!newData.exists() || newData.isBoolean()"
+            },
+            "boosted": {
+              ".validate": "!newData.exists() || newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "seeds": {
+          "$cropId": {
+            ".validate": "$cropId.matches(/^[a-z0-9_]{1,24}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+          }
+        },
+        "barn": {
+          "$itemId": {
+            ".validate": "$itemId.matches(/^[a-z0-9_]{1,24}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+          }
+        },
+        "trees": {
+          "$treeId": {
+            ".validate": "$treeId.matches(/^tree_[0-9]{1,2}$/) && newData.hasChildren(['type', 'x', 'z', 'lastHarvestedAt'])",
+            "type": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            },
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 60"
+            },
+            "z": {
+              ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 60"
+            },
+            "slotIndex": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 20)"
+            },
+            "lastHarvestedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "animals": {
+          "$animalId": {
+            ".validate": "$animalId.matches(/^animal_[0-9]{1,2}$/) && newData.hasChildren(['type', 'name', 'fedAt', 'readyAt', 'hearts'])",
+            "type": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"
+            },
+            "fedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "readyAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "pettedAt": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "hearts": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "pet": {
+          ".validate": "newData.hasChildren(['type', 'name', 'pettedAt'])",
+          "type": {
+            ".validate": "newData.isString() && (newData.val() === 'puppy' || newData.val() === 'kitten')"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"
+          },
+          "adoptedAt": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+          },
+          "pettedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "lastDigAt": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+          },
+          "hearts": {
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 999)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "decor": { ".validate": true },
+        "house": { ".validate": true },
+        "orders": { ".validate": true },
+        "milestones": {
+          "$milestoneId": {
+            ".validate": "$milestoneId.matches(/^[a-z0-9_]{1,32}$/) && (newData.isBoolean() || (newData.isNumber() && newData.val() > 0))"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "open_rooms": {
+      ".read": true,
+      ".write": false,
+      ".indexOn": ["status", "updatedAt"],
+      "$farmCode": {
+        ".write": "$farmCode.matches(/^[A-Z0-9]{3,12}$/)",
+        ".validate": "newData.hasChildren(['code', 'hostId', 'hostName', 'hostColor', 'hostHat', 'farmName', 'level', 'playerCount', 'status', 'updatedAt'])",
+        "code": {
+          ".validate": "newData.isString() && newData.val() === $farmCode"
+        },
+        "hostId": {
+          ".validate": "newData.isString() && newData.val().matches(/^p_[a-zA-Z0-9_-]{4,24}$/)"
+        },
+        "hostName": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"
+        },
+        "hostColor": {
+          ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 9"
+        },
+        "hostHat": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+        },
+        "farmName": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32"
+        },
+        "level": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50"
+        },
+        "playerCount": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 2"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'waiting' || newData.val() === 'playing')"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
