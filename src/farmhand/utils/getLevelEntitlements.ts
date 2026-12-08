@@ -1,0 +1,52 @@
+import { levels } from '../data/levels.js'
+import { INITIAL_SPRINKLER_RANGE } from '../constants.js'
+
+import { memoize } from './memoize.js'
+
+/**
+ * @returns Contains `sprinklerRange` and keys that correspond to
+unlocked items.
+ */
+export const getLevelEntitlements = memoize(
+  (levelNumber: number): farmhand.levelEntitlements => {
+    const acc: farmhand.levelEntitlements = {
+      sprinklerRange: INITIAL_SPRINKLER_RANGE,
+      items: {},
+      tools: {},
+      stageFocusType: {},
+    }
+
+    // Assumes that levels is sorted by id.
+    levels.find(
+      ({
+        unlocksShopItem,
+        unlocksStageFocusType,
+        unlocksTool,
+        id,
+        increasesSprinklerRange,
+      }) => {
+        if (increasesSprinklerRange) {
+          acc.sprinklerRange++
+        }
+
+        if (unlocksShopItem) {
+          acc.items[unlocksShopItem] = true
+        }
+
+        if (unlocksTool) {
+          for (const tool of unlocksTool) {
+            acc.tools[tool] = true
+          }
+        }
+
+        if (unlocksStageFocusType) {
+          acc.stageFocusType[unlocksStageFocusType] = true
+        }
+
+        return id === levelNumber
+      }
+    )
+
+    return acc
+  }
+)

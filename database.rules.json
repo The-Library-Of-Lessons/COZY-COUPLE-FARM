@@ -1,0 +1,122 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "farms": {
+      ".read": false,
+      ".write": false,
+      "$farmCode": {
+        ".read": "$farmCode.matches(/^[A-Z0-9]{3,12}$/)",
+        ".write": "$farmCode.matches(/^[A-Z0-9]{3,12}$/)",
+        "state": {
+          ".validate": "newData.hasChildren(['schemaVersion', 'rev', 'dayCount', 'farmName', 'lastTickServerAt'])",
+          "schemaVersion": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+          },
+          "rev": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          },
+          "dayCount": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          },
+          "farmName": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32"
+          },
+          "lastTickServerAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": true
+          }
+        },
+        "presence": {
+          "$pid": {
+            ".validate": "!newData.exists() || ($pid.matches(/^p_[a-zA-Z0-9_-]{4,24}$/) && newData.hasChildren(['id', 'name', 'color', 'badge', 'zone', 'sleepReady', 'lastSeen']))",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $pid"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"
+            },
+            "color": {
+              ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 9"
+            },
+            "badge": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8"
+            },
+            "zone": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            },
+            "cursorX": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 100)"
+            },
+            "cursorY": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 100)"
+            },
+            "hoveredX": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 30)"
+            },
+            "hoveredY": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 30)"
+            },
+            "activeTool": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 24)"
+            },
+            "sleepReady": {
+              ".validate": "newData.isBoolean()"
+            },
+            "lastSeen": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "events": {
+          "$eventId": {
+            ".validate": "!newData.exists() || newData.hasChildren(['type', 'actorId', 'actorName', 'at'])",
+            "type": {
+              ".validate": "newData.isString() && (newData.val() === 'emote' || newData.val() === 'activity')"
+            },
+            "actorId": {
+              ".validate": "newData.isString() && newData.val().matches(/^p_[a-zA-Z0-9_-]{4,24}$/)"
+            },
+            "actorName": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"
+            },
+            "actorColor": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 9)"
+            },
+            "emoji": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 12)"
+            },
+            "text": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 96)"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "shuffle": {
+          ".validate": "!newData.exists() || newData.hasChildren(['matchId', 'status', 'rev', 'updatedAt'])"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "couple_farms": {
+      ".read": false,
+      ".write": false,
+      "$farmCode": {
+        ".read": "$farmCode.matches(/^[A-Z0-9]{3,12}$/)",
+        ".write": "$farmCode.matches(/^[A-Z0-9]{3,12}$/)"
+      }
+    }
+  }
+}
