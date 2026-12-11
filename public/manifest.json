@@ -1,0 +1,19 @@
+{
+  "name": "Cozy Couple Farm 3D",
+  "short_name": "Cozy Farm",
+  "description": "Zero-build 3D cooperative farming & cozy life simulator for couples.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#87d6f5",
+  "theme_color": "#4ca638",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #87d6f5;
+  font-family: 'Inter', sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.modal-scroll-overlay {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.font-display {
+  font-family: 'Fredoka', 'Inter', sans-serif;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#hud-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.pointer-auto {
+  pointer-events: auto;
+}
+
+.glass-pill {
+  background: linear-gradient(180deg, rgba(255, 253, 244, 0.96) 0%, rgba(248, 235, 210, 0.94) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid #b4743b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(60, 35, 10, 0.22);
+}
+
+.wood-card {
+  background: linear-gradient(180deg, #fffef8 0%, #faedd2 100%);
+  border: 3.5px solid #a1622b;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 14px 34px rgba(45, 26, 8, 0.34);
+}
+
+.action-btn {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 0 #15803d, 0 10px 20px rgba(0, 0, 0, 0.24);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.action-btn:active {
+  transform: translateY(4px) scale(0.96);
+  box-shadow: 0 2px 0 #15803d, 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.action-btn.mode-water {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 6px 0 #0369a1, 0 10px 20px rgba(0, 0, 0, 0.24);
+}
+
+.action-btn.mode-harvest {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(0, 0, 0, 0.24);
+}
+
+.action-btn.mode-love {
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+  box-shadow: 0 6px 0 #be123c, 0 10px 20px rgba(0, 0, 0, 0.24);
+}
+
+.action-btn.mode-till {
+  background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+  box-shadow: 0 6px 0 #78350f, 0 10px 20px rgba(0, 0, 0, 0.24);
+}
+
+.joystick-zone {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 132px;
+  height: 132px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.24);
+  border: 2.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.12);
+  touch-action: none;
+}
+
+.joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  margin-top: -27px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #fde68a);
+  border: 3px solid #d97706;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.seed-chip {
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.seed-chip.active {
+  border-color: #16a34a;
+  background: #dcfce7;
+  transform: translateY(-2px);
+}
+
+.toast-anim {
+  animation: toastPop 2.4s ease forwards;
+}
+
+@keyframes toastPop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+}
+
+#partner-pointer {
+  transform: translate(-50%, -50%);
+  transition: opacity 0.15s ease;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Floating World Action Popups */
+.floating-popup {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  font-family: 'Fredoka', 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-shadow: 0 2px 4px rgba(20, 15, 10, 0.65), 0 0 2px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+  animation: floatUpFade 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10%) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -175%) scale(0.96);
+  }
+}
+
+/* Compact mobile landscape lobby so Create Room & Demo buttons stay unclipped */
+@media (max-height: 480px) {
+  #lobby-modal .lobby-card {
+    padding: 0.65rem 0.9rem;
+    border-radius: 1.25rem;
+  }
+  #lobby-modal .lobby-header {
+    margin-bottom: 0.35rem;
+  }
+  #lobby-modal #open-rooms-panel {
+    padding: 0.35rem 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  #lobby-modal #open-rooms-list {
+    max-height: 3.4rem;
+  }
+}
+
+/* Portrait rotate hint on narrow mobile screens */
+#rotate-overlay {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 760px) {
+  #rotate-overlay.enforce-landscape {
+    display: flex;
+  }
+}

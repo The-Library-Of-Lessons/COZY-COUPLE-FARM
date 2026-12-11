@@ -1,0 +1,410 @@
+================================================================================
+COZY COUPLE FARM 3D — COMPLETE FEATURE SCRIPT & PHASED ANTIGRAVITY ROADMAP
+================================================================================
+Project Type:   2-Player Real-Time Co-op 3D FarmVille / Couple Life Sim
+Tech Stack:     Three.js (100% Procedural Chibi/Low-Poly 3D) + Tailwind CSS +
+                Web Audio API + Firebase Realtime Database (RTDB)
+Target Device:  Mobile-Only (Landscape Two-Thumb Controls: Virtual Joystick +
+                Contextual Action & Emote Buttons)
+Workflow:       Phase 1 Single-File HTML Prototype -> Phases 2–6 Modular
+                Expansion in Google Antigravity
+================================================================================
+
+
+--------------------------------------------------------------------------------
+1. LOCKED-IN DESIGN DECISIONS & ENGINEERING GUARDRAILS
+--------------------------------------------------------------------------------
+1.1 Core Experience
+- Two players (a couple) share ONE persistent 3D farm world in real time.
+- 100% shared wallet (Coins & Love Hearts), shared Barn storage, shared Seed
+  pouch, shared House, and shared Farm Level & XP.
+- Fast live-session crop timers (30 seconds to 15 minutes) so playing together
+  on a call or side-by-side feels lively, active, and rewarding.
+- 100% procedural stylized low-poly/chibi 3D meshes built directly in Three.js
+  code (instant mobile load, smooth 60fps, zero external .glb dependencies, and
+  easy for Antigravity to edit safely).
+
+1.2 Mobile Landscape & Performance Guardrails
+- Full-screen landscape viewport (100vw x 100dvh) with touch-action: none and
+  user-select: none to prevent mobile browser scroll/zoom bounce.
+- Automatic "Rotate to Landscape" prompt when held vertically (with optional
+  override button for quick testing).
+- Cap renderer pixel ratio to Math.min(window.devicePixelRatio, 2), reuse
+  geometries/materials, and use instanced meshes for grass/fences/decor as the
+  farm expands.
+
+1.3 Firebase Realtime Database & Conflict Safety
+- Isolate all game data under /couple_farms/<FARM_CODE> so it never touches
+  other games sharing the same Firebase project (e.g., /rooms).
+- Separate ephemeral player presence (/players/&lt;playerId&gt;) from persistent
+  world state (/meta, /plots, /barn, /seeds, /trees, /animals, /house, /decor).
+- Use timestamp-based growth (plantedAt + growMs) instead of writing countdown
+  ticks to Firebase.
+- Include schemaVersion on every farm record so future Antigravity phases
+  migrate cleanly without wiping existing saved farms.
+- Upgrade from REST polling (Phase 1 Canvas-safe prototype) to Firebase RTDB
+  Web SDK (onValue + onDisconnect + runTransaction) in Phase 2 in Antigravity.
+
+
+--------------------------------------------------------------------------------
+2. COMPLETE FEATURE SCRIPT (MASTER GAME CATALOG)
+--------------------------------------------------------------------------------
+
+2.1 MULTIPLAYER, CHARACTERS & CONTROLS
+- Persistent Couple Farm:
+  * Create or join using a short Couple Farm Code (e.g., LOVE).
+  * Remembers player name, appearance, and last farm code in localStorage.
+  * Offline / Demo Mode with a roaming Partner Bot for solo testing.
+- Cute Chibi 3D Avatars:
+  * Procedural oversized rounded head, rosy cheeks, blinking eyes, bobbing walk
+    cycle, swinging arms/legs, and floating Name Tag sprite above head.
+  * Customizable outfit color, hair/skin tone, and cute headwear (Straw Hat,
+    Ribbon Bow, Cap, Flower Crown, Chef Hat unlocked via milestones).
+  * Visible held tool in hand when tilling, watering, or fishing.
+- Real-Time Visibility:
+  * Live position, facing direction, walking animation, emotes, and floating
+    chat bubbles synced in real time with smooth client-side interpolation.
+  * Off-screen directional Partner Pointer arrow on the HUD edge so you always
+    know where your partner is on the island.
+- Landscape Touch Controls:
+  * Left Thumb: Floating Virtual Joystick (360-degree smooth movement).
+  * Right Thumb: Large contextual Main Action Button that adapts automatically
+    to the nearest target (Till, Plant, Water, Harvest, Feed, Pet, Fish, Shake,
+    Sell, Sit, Enter House, Hug).
+  * Compact bottom-center Seed/Tool Quick Bar + Emote Strip + Top HUD Bar
+    (Farm Code, Coins, Level/XP bar, Partner Online pill, Barn, Shop, Audio).
+
+2.2 CORE FARMING SYSTEM & TOOLS
+- Tools (Unlockable & Upgradeable):
+  1. Hoe            : Tills grass into soil (Upgrade: 1-tile -> 2x2 splash).
+  2. Watering Can   : Waters planted seeds (Upgrade: wider splash radius).
+  3. Seed Pouch     : Plants selected seed on tilled plots.
+  4. Harvest Basket : Collects ripe crops, fruit, eggs, milk, wool, honey.
+  5. Fishing Rod    : Casts at the pond/river dock for fishing mini-game.
+  6. Layout Wrench  : Moves, rotates, or stores fences, decor, trees, furniture.
+  7. Speed-Gro      : Consumable fertilizer cutting remaining grow time by 50%.
+- Plot Lifecycle:
+  Grass -> Tilled Soil -> Planted Sprout (Dry) -> Watered (Dark soil + splash)
+  -> Growing Mid-Stage -> Ready to Harvest (Golden glow ring + gentle bounce).
+- Co-op Synergy Bonus:
+  When both players plant, water, or harvest within 4 units of each other, a
+  floating heart burst triggers Couple Boost (+25% XP & +15% faster growth).
+
+2.3 COMPLETE CROPS & VEGETABLES CATALOG (LEVELS 1–20)
+Crop / Vegetable    | Unlock | Grow Time | Seed Cost | Sell Value | Base XP
+--------------------+--------+-----------+-----------+------------+--------
+Radish              | Lv 1   | 30 sec    | 10        | 22         | 18
+Carrot              | Lv 1   | 1 min     | 15        | 34         | 28
+Strawberry          | Lv 2   | 1.5 min   | 25        | 58         | 45
+Lettuce             | Lv 3   | 2 min     | 30        | 72         | 60
+Wheat               | Lv 4   | 2.5 min   | 35        | 80         | 70
+Tomato              | Lv 5   | 3 min     | 45        | 105        | 85
+Corn                | Lv 6   | 4 min     | 60        | 140        | 105
+Potato              | Lv 7   | 5 min     | 70        | 165        | 125
+Eggplant            | Lv 9   | 6 min     | 90        | 215        | 155
+Pumpkin             | Lv 11  | 8 min     | 120       | 290        | 200
+Watermelon          | Lv 13  | 10 min    | 150       | 370        | 250
+Pineapple           | Lv 15  | 12 min    | 200       | 500        | 320
+Golden Sunflower    | Lv 17  | 14 min    | 260       | 660        | 410
+Heart-Berry (Rare)  | Lv 19  | 15 min    | 350       | 900        | 550
+
+2.4 FRUIT TREES & ORCHARDS
+Permanent placeable 3D trees that regrow fruit automatically; shake to harvest:
+- Apple Tree          (Lv 3)  : 3 min regrow  | Drops 3 Apples
+- Orange Tree         (Lv 5)  : 4 min regrow  | Drops 3 Oranges
+- Peach Tree          (Lv 8)  : 5 min regrow  | Drops 3 Peaches
+- Mango Tree          (Lv 10) : 6 min regrow  | Drops 3 Mangoes
+- Coconut Palm        (Lv 14) : 8 min regrow  | Drops 2 Coconuts
+- Cherry Blossom Tree (Lv 16) : 6 min regrow  | Drops Blossom Petals (crafting)
+
+2.5 BARN, LIVESTOCK & ANIMALS
+Feed animals with farm crops (Wheat/Corn/Carrots) and pet them for heart bonus:
+- Chickens & Coop   (Lv 4)  : Roam near coop      | Produce Eggs (2 min)
+- Ducks & Pond Nest (Lv 6)  : Swim in farm pond   | Produce Duck Eggs (3 min)
+- Cows & Barn       (Lv 7)  : Graze in pasture    | Produce Fresh Milk (4 min)
+- Sheep             (Lv 10) : Fluffy regrow wool  | Produce Wool (5 min)
+- Bee Hives         (Lv 12) : Boost nearby crops  | Produce Honey (5 min)
+- Pigs              (Lv 15) : Sniff & dig yard    | Produce Truffles (8 min)
+
+2.6 FISHING, FORAGING & COZY MINI-GAMES
+- Pond & Wooden Dock Fishing (Lv 4):
+  * Cast rod -> wait for bobber splash -> tap/hold to keep moving fish icon
+    inside the green timing bar.
+  * Fish Catalog:
+    - Pond Carp (Common, 35 coins)
+    - Tilapia (Common, 45 coins)
+    - Rainbow Trout (Uncommon, 85 coins)
+    - Ribbon Koi (Rare, 180 coins)
+    - Golden Catfish (Rare, 260 coins)
+    - Sunset Heartfish (Night-only Rare, 420 coins + 2 Love Hearts)
+  * Fishing Rod Upgrades:
+    - Bamboo Rod (Lv 4) -> Fiberglass Rod (Lv 10) -> Golden Couple Rod (Lv 16)
+- Wild Foraging:
+  * Mushrooms, four-leaf clovers, wild berries, and riverside shells spawn
+    periodically around the island perimeter.
+- Tree Shaking:
+  * Shake orchard or wild trees to drop ripe fruit, surprise coins, or
+    fluttering butterflies.
+
+2.7 SHARED HOUSE, WALKABLE INTERIOR & OUTDOOR EXPANSION
+- House Upgrade Tiers (Exterior + Expanded Indoor Floorplan):
+  1. Starter Cozy Tent / Tiny Cottage (Lv 1)
+  2. Wooden Cottage with Porch        (Lv 5 — unlocks walkable interior!)
+  3. Two-Story Farmhouse              (Lv 12 — larger room + upstairs nook)
+  4. Dream Couple Villa               (Lv 18 — balcony, fairy lights, garden)
+- Walkable Shared House Interior (Synced for Both Players):
+  * Tap Enter at the front door to transition smoothly into the indoor scene.
+  * Grid-based placement for Double Bed, Sofa, Coffee Table, Rugs, Bookshelves,
+    Potted Plants, Dining Table, Fireplace, Curtains, Kitchen Counter, and a
+    Couple Memory Wall Frame showing your farm name, start date, and badges.
+- Outdoor Decor & Land Expansion:
+  * 3 Expandable Land Quadrants (Lv 8, Lv 12, Lv 17) growing the farm from a
+    starter 12-plot zone into a full meadow, orchard, pasture, and riverside.
+  * Placeable Outdoor Decor: Picket fences, stone/brick paths, glowing street
+    lamps, wooden bridges, 2-seat couple benches (sit side-by-side!), flower
+    arches, windmill, wishing well, and romantic gazebo.
+
+2.8 COOKING, CRAFTING & MARKET ORDERS
+- Kitchen Stove (Lv 6):
+  * Strawberry Jam (Strawberry + Strawberry)
+  * Garden Soup (Carrot + Radish + Lettuce)
+  * Fried Egg Toast (Egg + Wheat)
+  * Buttered Corn (Corn + Milk)
+  * Grilled Fish (Any Fish + Tomato)
+  * Pumpkin Pie (Pumpkin + Wheat + Egg)
+  * Tropical Mango Shake (Mango + Milk)
+  * Couple Heart Cake (Heart-Berry + Strawberry + Milk + Honey)
+- Dairy & Mill Station (Lv 9):
+  * Wheat -> Flour | Milk -> Butter / Cheese | Wool -> Cozy Yarn
+- Selling & Daily Couple Order Board:
+  * Roadside Quick Sell Bin for instant Coins.
+  * Couple Order Board with 3 rotating co-op requests (e.g., "4 Strawberries +
+    2 Milk") awarding 2x Coins + Bonus XP + Love Hearts.
+
+2.9 COUPLE "LIFE TOGETHER" SYSTEM & LIVING WORLD
+- Couple Interactions:
+  * Emote Wheel: Heart, Wave, Blush, Sparkle, Happy Dance, Laugh, Sleepy.
+  * Proximity Partner Action: Stand next to your partner to unlock Hug or Hold
+    Hands (synchronized cute animation + heart particles + Love Hearts).
+  * Quick Chat Bubbles: Tap preset sweet/co-op phrases or type a short custom
+    bubble that floats above your avatar's head.
+- Shared Couple Milestones & Love Meter:
+  * Permanent achievements (First Harvest Together, 100 Crops Grown, First Koi,
+    Built Wooden Cottage, First Meal Cooked, 50 Hugs) unlocking exclusive
+    couple outfits, pets, and romantic decor.
+- Adoptable Pets (Lv 8):
+  * Adopt and name a procedural Puppy or Kitten together; trots around the
+    island, follows whoever pets it, and occasionally digs up bonus coins/seeds.
+- Living World (Day/Night & Weather):
+  * 12-minute Day/Night Cycle: Sunrise, sunny noon, golden sunset, starry night
+    with glowing house windows, street lamps, and floating fireflies.
+  * Dynamic Weather: Sunny, breezy drifting petals, and Rain Showers that
+    automatically water every planted crop on the farm.
+
+2.10 LEVEL PROGRESSION & UNLOCK LADDER (LEVELS 1–20)
+- Lv 1–2  : Starter House, 12 Plots, Radish, Carrot, Strawberry, Seed Shop,
+            Barn Sell Bin, Emotes, Quick Chat Bubbles, Hug interaction.
+- Lv 3–4  : Lettuce, Wheat, Apple Tree, Chicken Coop, Pond + Bamboo Fishing Rod,
+            Wooden Fences.
+- Lv 5–6  : Wooden Cottage (walkable interior!), Tomato, Corn, Orange Tree,
+            Ducks, Kitchen Stove & Starter Recipes.
+- Lv 7–8  : Cow Barn, Potato, Peach Tree, Adoptable Pet (Dog/Cat), Land
+            Expansion #1, Couple Bench.
+- Lv 9–10 : Eggplant, Mango Tree, Sheep, Dairy & Mill Station, Fiberglass Rod,
+            Street Lamps & Stone Paths.
+- Lv 11–13: Two-Story Farmhouse, Pumpkin, Watermelon, Bee Hives, Land Expansion
+            #2, Gazebo & Wooden Bridge.
+- Lv 14–16: Pineapple, Coconut Palm, Pigs (Truffles), Cherry Blossom Tree,
+            Golden Couple Fishing Rod.
+- Lv 17–20: Dream Couple Villa, Golden Sunflower, Rare Heart-Berry, Land
+            Expansion #3, Full Romantic Decor & Master Chef Recipes.
+
+
+--------------------------------------------------------------------------------
+3. SAFE PHASE-BY-PHASE BUILD PLAN (PROTOTYPE HERE -> ANTIGRAVITY)
+--------------------------------------------------------------------------------
+Rule for Every Phase:
+- Each phase ends in a complete, playable, deployable mobile build.
+- Never delete or rename existing Firebase keys; only add new optional branches
+  and bump schemaVersion with a clean normalizeFarm() migrator.
+
+=== PHASE 1: PLAYABLE MOBILE PROTOTYPE (BUILT HERE — SINGLE-FILE HTML) ===
+Deliverable: cozy_couple_farm.html (self-contained single file)
+Features Included:
+- Landscape mobile shell with portrait rotate hint & safe-area padding.
+- Left virtual joystick + right contextual Main Action button + keyboard test.
+- 100% procedural Three.js cozy island, starter house exterior, pond, sell bin.
+- Procedural chibi characters with custom name, outfit color, headwear, walking
+  animation, emotes, quick chat bubbles, and proximity Hug interaction.
+- 12 farm plots with full Till -> Plant -> Water -> Grow -> Harvest loop.
+- 4 starter crops (Radish, Carrot, Strawberry Lv 2, Lettuce Lv 3).
+- Shared Coins, XP, Level, Seed Pouch, Barn, Couple Boost (+25% XP / +15% spd).
+- Firebase RTDB sync under /couple_farms/&lt;CODE&gt; + Offline Demo Mode with Bot.
+- Web Audio synthesized sound effects with mute toggle.
+
+=== PHASE 2: MODULAR REFACTOR & EXPANDED FARMING (ANTIGRAVITY) ===
+Goal: Split cozy_couple_farm.html into clean ES modules so future features can
+be added without risking regressions, and upgrade Firebase sync to Web SDK.
+Target Folder Structure in Antigravity:
+  public/
+    index.html
+    styles/main.css
+    src/
+      main.js
+      config/catalogs.js      (Crops, Trees, Animals, Fish, Recipes, Decor)
+      net/firebaseSync.js     (Firebase RTDB SDK: onValue, onDisconnect, tx)
+      world/scene.js          (Renderer, lighting, island terrain, camera)
+      world/plots.js          (Plot grid, expansion quadrants, crop meshes)
+      world/trees.js          (Fruit tree meshes & regrow timers)
+      entities/avatar.js      (Chibi avatar builder, customization, bubbles)
+      systems/farming.js      (Till, plant, water, harvest, synergy, upgrades)
+      systems/audio.js        (Web Audio SFX + music toggle)
+      ui/hud.js               (Joystick, action button, modals, toasts)
+Features Added:
+- Upgrade NetSync from REST polling to Firebase RTDB SDK (onValue + onDisconnect
+  + runTransaction on coins/barn/plots for instant zero-lag sync).
+- Add Levels 4–8 crops (Wheat, Tomato, Corn, Potato) & Fruit Trees (Apple,
+  Orange, Peach) with tree-shaking harvest.
+- Add Land Expansion #1 (unlockable plot quadrant) and Tool Upgrades (2x2 Hoe,
+  splash Watering Can).
+- Add Partner Off-Screen Edge Pointer and Avatar Appearance Editor modal.
+Safe Verification Checklist:
+- Existing Phase 1 farm codes load cleanly with zero lost coins/plots.
+- Two phones see smooth sub-100ms movement with zero console errors.
+
+=== PHASE 3: LIVESTOCK, FISHING & FORAGING (ANTIGRAVITY) ===
+New Modules:
+  src/entities/animals.js
+  src/systems/fishing.js
+  src/systems/foraging.js
+Features Added:
+- Chicken Coop (Lv 4), Duck Pond Nest (Lv 6), Cow Barn (Lv 7), Sheep (Lv 10).
+- Animal AI (gentle wandering inside pasture/pond), Feed & Pet loop, floating
+  hearts, and ready-to-collect produce icons (Eggs, Milk, Wool).
+- Pond Dock Fishing Mini-Game: cast animation, bobber splash, timing-bar UI,
+  full Fish Catalog, and Rod upgrades.
+- Wild foraging spawns (mushrooms, clovers, wild berries) around island edges.
+Safe Verification Checklist:
+- Animals sync state via /animals/&lt;id&gt; timestamps; fishing works smoothly with
+  one-thumb tap/hold on mobile landscape.
+
+=== PHASE 4: COUPLE "LIFE TOGETHER" & LIVING WORLD (ANTIGRAVITY) ===
+New Modules:
+  src/systems/couple.js
+  src/entities/pet.js
+  src/world/atmosphere.js
+Features Added:
+- Full Emote Wheel (7 emotes) + synchronized Hug & Hold Hands partner actions.
+- Adoptable Pet (Puppy or Kitten at Lv 8) with custom couple naming, follow AI,
+  petting animation, and random buried treasure/seed digs.
+- 12-minute Day/Night Cycle (dynamic sky tint, warm sun-to-moon transition,
+  auto-lit house windows, lanterns, and fireflies at night).
+- Dynamic Weather system (Sunny, Petals, Rain Showers that auto-water all crops
+  and play gentle rain ambience).
+Safe Verification Checklist:
+- Day/Night and Weather derive deterministically from server/UTC clock so both
+  phones always see the exact same sunset or rain shower without extra writes.
+
+=== PHASE 5: WALKABLE HOUSE INTERIOR, DECORATING & COOKING (ANTIGRAVITY) ===
+New Modules:
+  src/world/houseInterior.js
+  src/systems/decor.js
+  src/systems/cooking.js
+Features Added:
+- Walkable Shared House Interior (Wooden Cottage Lv 5+): smooth scene fade when
+  entering/exiting; both players see each other indoors.
+- Layout Wrench mode: place, rotate, and store indoor furniture (bed, sofa,
+  table, rugs, plants, Couple Memory Wall) and outdoor decor (fences, paths,
+  lamps, 2-seat benches where both players can sit together).
+- Kitchen Stove (Lv 6) & Dairy/Mill Station (Lv 9) with cooking recipes.
+- Daily Couple Order Board with 3 shared delivery requests for 2x Coins + XP +
+  Love Hearts.
+Safe Verification Checklist:
+- Player presence includes location: "exterior" | "interior" so avatars only
+  render in the same scene as the local player.
+
+=== PHASE 6: ENDGAME PROGRESSION, AUDIO & PRODUCTION POLISH (ANTIGRAVITY) ===
+Features Added:
+- Levels 11–20 content: Eggplant, Pumpkin, Watermelon, Pineapple, Golden
+  Sunflower, Heart-Berry; Mango, Coconut, Cherry Blossom trees; Bee Hives &
+  Pigs; Two-Story Farmhouse & Dream Couple Villa tiers; Land Expansions #2 & #3.
+- Couple Milestones & Memory Wall Badges (permanent achievement showcase).
+- Cozy synthesized ambient background melody (Web Audio API, muteable).
+- Firebase Production Security Rules locking /couple_farms to valid schemas
+  and rate-safe writes, plus final mobile battery/FPS optimization & deploy
+  via `firebase deploy`.
+
+
+--------------------------------------------------------------------------------
+4. FIREBASE REALTIME DATABASE SCHEMA (PHASE-SAFE BLUEPRINT)
+--------------------------------------------------------------------------------
+Root path: /couple_farms/<FARM_CODE>
+
+{
+  "schemaVersion": 1,
+  "meta": {
+    "farmName": "Our Cozy Farm",
+    "level": 1,
+    "xp": 0,
+    "coins": 150,
+    "hearts": 0,
+    "createdAt": 1733640000000
+  },
+  "players": {
+    "p_abc123": {
+      "name": "Adrian",
+      "color": "#3b82f6",
+      "hat": "straw",
+      "location": "exterior",
+      "x": 0.2,
+      "z": 4.2,
+      "rotY": 3.14,
+      "anim": "walk",
+      "emote": null,
+      "emoteAt": 0,
+      "chat": "",
+      "chatAt": 0,
+      "lastSeen": 1733640010000
+    }
+  },
+  "plots": {
+    "plot_0_0": {
+      "state": "planted",
+      "cropId": "strawberry",
+      "plantedAt": 1733640005000,
+      "watered": true,
+      "boosted": true
+    }
+  },
+  "seeds": { "radish": 4, "carrot": 2, "strawberry": 1 },
+  "barn": { "strawberry": 3, "egg": 2, "milk": 1, "carp": 1 },
+  "trees": {
+    "tree_1": { "type": "apple", "x": -8, "z": 2, "lastHarvestedAt": 0 }
+  },
+  "animals": {
+    "cow_1": { "type": "cow", "name": "Mochi", "fedAt": 0, "readyAt": 0, "hearts": 3 }
+  },
+  "pet": {
+    "type": "puppy", "name": "Biscuit", "pettedAt": 0
+  },
+  "decor": {
+    "dec_1": { "itemId": "bench", "x": 2, "z": -5, "rotY": 0 }
+  },
+  "house": {
+    "tier": 1,
+    "furniture": {
+      "furn_1": { "itemId": "double_bed", "x": -2, "z": -2, "rotY": 0 }
+    }
+  },
+  "orders": {
+    "dayKey": "2026-12-08",
+    "slots": []
+  },
+  "milestones": {
+    "first_harvest": true,
+    "first_hug": true
+  }
+}
+================================================================================
+END OF MASTER SCRIPT & PHASED ROADMAP
+================================================================================

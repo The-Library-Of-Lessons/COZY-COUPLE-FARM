@@ -1,0 +1,37 @@
+COZY COUPLE FARM 3D - QUICK FIREBASE DEPLOY GUIDE
+==================================================
+
+1. OPEN POWERSHELL IN THE PROJECT FOLDER
+---------------------------------------
+cd "d:\Adrian Files\01_Projects\Online\COZY COUPLE FARM"
+
+
+2. ONE-TIME LOGIN (IF YOU GET "Failed to get details for project")
+------------------------------------------------------------------
+firebase login --reauth
+firebase use cozy-couple-farm
+
+
+3. VERIFY BEFORE PUSHING (OPTIONAL BUT RECOMMENDED)
+---------------------------------------------------
+node --test tests/core.test.mjs
+Get-ChildItem -Path public\src -Filter *.js -Recurse | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit 1 } }
+Get-Content firebase.json | ConvertFrom-Json | Out-Null
+Get-Content database.rules.json | ConvertFrom-Json | Out-Null
+Get-Content .firebaserc | ConvertFrom-Json | Out-Null
+Get-Content public\manifest.json | ConvertFrom-Json | Out-Null
+
+
+4. PUSH UPDATE TO FIREBASE (HOSTING + DATABASE RULES)
+-----------------------------------------------------
+firebase deploy --only database,hosting
+
+
+5. ONE-LINER COPY-PASTE (VERIFY + DEPLOY)
+-----------------------------------------
+node --test tests/core.test.mjs; if ($LASTEXITCODE -eq 0) { firebase deploy --only database,hosting }
+
+
+6. HOSTING-ONLY FAST PUSH (WHEN database.rules.json DID NOT CHANGE)
+-------------------------------------------------------------------
+firebase deploy --only hosting
