@@ -73,10 +73,10 @@
               ".validate": "!newData.exists() || (newData.isString() && (newData.val() === 'exterior' || newData.val() === 'interior'))"
             },
             "x": {
-              ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 60"
+              ".validate": "newData.isNumber() && newData.val() >= -150 && newData.val() <= 150"
             },
             "z": {
-              ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 60"
+              ".validate": "newData.isNumber() && newData.val() >= -150 && newData.val() <= 150"
             },
             "rotY": {
               ".validate": "newData.isNumber() && newData.val() >= -10 && newData.val() <= 10"
@@ -147,10 +147,10 @@
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
             },
             "x": {
-              ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 60"
+              ".validate": "newData.isNumber() && newData.val() >= -150 && newData.val() <= 150"
             },
             "z": {
-              ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 60"
+              ".validate": "newData.isNumber() && newData.val() >= -150 && newData.val() <= 150"
             },
             "slotIndex": {
               ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 20)"

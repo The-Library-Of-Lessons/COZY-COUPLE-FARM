@@ -1,5 +1,5 @@
-import { WORLD_BOUNDS } from './config/constants.js';
-import { AppState } from './core/store.js';
+import { clampToArchipelago } from './core/archipelago.js';
+import { AppState, on } from './core/store.js';
 import * as storage from './net/storage.js';
 import { SoundFX } from './systems/audioSystem.js';
 import { updateDemoBot } from './systems/botSystem.js';
@@ -15,8 +15,10 @@ import { initFullscreenUi } from './systems/fullscreenSystem.js';
 import { getMoveVector, initInput } from './systems/inputSystem.js';
 import { initHudUi, updatePartnerPointer } from './ui/hudUi.js';
 import { initLobbyUi } from './ui/lobbyUi.js';
+import { initMinimapUi, updateMinimap } from './ui/minimapUi.js';
 import { initModalsUi } from './ui/modalsUi.js';
 import { initAnimals, syncAllAnimals, updateAnimalsAnimation } from './world/animalRenderer.js';
+import { buildArchipelago, updateArchipelagoAnimation } from './world/archipelagoRenderer.js';
 import { initAtmosphere, updateAtmosphere } from './world/atmosphereSystem.js';
 import { updateAvatars } from './world/avatarRenderer.js';
 import { updateForageAnimation } from './world/forageRenderer.js';
@@ -50,8 +52,13 @@ function gameLoop() {
 
   if (isMoving) {
     const speed = 5.0;
-    lp.x = Math.max(WORLD_BOUNDS.minX, Math.min(WORLD_BOUNDS.maxX, lp.x + mx * speed * dt));
-    lp.z = Math.max(WORLD_BOUNDS.minZ, Math.min(WORLD_BOUNDS.maxZ, lp.z + mz * speed * dt));
+    const next = clampToArchipelago(
+      lp.x + mx * speed * dt,
+      lp.z + mz * speed * dt,
+      AppState.archipelago
+    );
+    lp.x = next.x;
+    lp.z = next.z;
     lp.rotY = Math.atan2(mx, mz);
     lp.anim = 'walk';
     lp.animUntil = 0;
@@ -72,6 +79,7 @@ function gameLoop() {
   const { weatherState } = updateAtmosphere(dt, t, serverNow);
   SoundFX.setRainAmbience(weatherState.weather === 'rain');
   updateStructures(t);
+  updateArchipelagoAnimation(t);
   updatePlotsAnimation(t);
   updateTreesAnimation(dt, t);
   updateAnimalsAnimation(dt, t);
@@ -79,6 +87,7 @@ function gameLoop() {
   updateForageAnimation(t);
   updateFishing(dt, now);
   updatePartnerPointer();
+  updateMinimap(now);
 
   if (now - lastPlotCheck > 250) {
     lastPlotCheck = now;
@@ -101,6 +110,7 @@ function bootstrap() {
   initScene(canvas, AppState.themeId);
   initAtmosphere();
   buildStructures();
+  buildArchipelago(AppState.archipelago);
   buildPlots();
   initTrees();
   initAnimals();
@@ -112,11 +122,17 @@ function bootstrap() {
   syncPetMesh(Date.now());
   syncForage(Date.now());
 
+  on('archipelago:changed', (arch) => {
+    buildArchipelago(arch);
+    syncForage(storage.getServerNow());
+  });
+
   initInput(() => performMainAction());
   initFishingUi();
   initFullscreenUi();
   initLobbyUi();
   initHudUi();
+  initMinimapUi();
   initModalsUi();
 
   window.addEventListener('beforeunload', () => {

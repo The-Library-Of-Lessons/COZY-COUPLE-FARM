@@ -6,7 +6,16 @@ import { fileURLToPath } from 'node:url';
 
 import { ANIMALS, CROPS, PETS, TREES } from '../public/src/config/catalogs.js';
 import { QUALITY_ORDER, QUALITY_PRESETS, STORAGE_KEYS } from '../public/src/config/constants.js';
+import { ISLAND_SEASONS, SEASON_ORDER } from '../public/src/config/seasons.js';
 import { THEMES, THEME_ORDER } from '../public/src/config/themes.js';
+import {
+  BRIDGE_ARCH_HEIGHT,
+  clampToArchipelago,
+  generateArchipelago,
+  getBridgeElevation,
+  getIslandAtPosition,
+  isPointWalkable
+} from '../public/src/core/archipelago.js';
 import {
   createDefaultFarm,
   createExpansionPlots,
@@ -552,4 +561,74 @@ test('filterActiveOpenRooms filters stale rooms and prioritizes waiting rooms', 
   assert.equal(active.length, 2);
   assert.equal(active[0].code, 'COZY');
   assert.equal(active[1].code, 'LOVE');
+});
+
+test('generateArchipelago builds 5 non-overlapping seasonal islands and 4 bridges seeded by farmCode', () => {
+  const loveA = generateArchipelago('LOVE');
+  const loveB = generateArchipelago('love');
+  const cozy = generateArchipelago('COZY');
+
+  assert.deepEqual(loveA, loveB);
+  assert.equal(loveA.islands.length, 5);
+  assert.equal(loveA.bridges.length, 4);
+  assert.equal(loveA.islands[0].id, 'home');
+  assert.equal(loveA.islands[0].cx, 0);
+  assert.equal(loveA.islands[0].cz, 0);
+
+  const seasonalIds = loveA.islands.slice(1).map((i) => i.seasonId).sort();
+  assert.deepEqual(seasonalIds, [...SEASON_ORDER].sort());
+  SEASON_ORDER.forEach((s) => assert.ok(ISLAND_SEASONS[s], `Missing season ${s}`));
+
+  // Different farm codes produce distinct random island placements
+  assert.notDeepEqual(
+    loveA.islands.slice(1).map((i) => [i.cx, i.cz]),
+    cozy.islands.slice(1).map((i) => [i.cx, i.cz])
+  );
+
+  // Every pair of islands has clear water separation and stays within [-150, 150]
+  for (let i = 0; i < loveA.islands.length; i++) {
+    const a = loveA.islands[i];
+    assert.ok(Math.abs(a.cx) + a.radius < 150);
+    assert.ok(Math.abs(a.cz) + a.radius < 150);
+    for (let j = i + 1; j < loveA.islands.length; j++) {
+      const b = loveA.islands[j];
+      const dist = Math.hypot(a.cx - b.cx, a.cz - b.cz);
+      assert.ok(dist >= 40, `Islands ${a.id} and ${b.id} too close (${dist})`);
+    }
+  }
+});
+
+test('clampToArchipelago, getBridgeElevation, and getIslandAtPosition work across islands and bridges', () => {
+  const arch = generateArchipelago('LOVE');
+  const bridge = arch.bridges[0];
+  const targetIsl = arch.islands.find((i) => i.id === bridge.toId);
+
+  // Walkable on Home, bridge midpoint, and target seasonal island
+  assert.equal(isPointWalkable(0, 0, arch), true);
+  const midX = (bridge.sx + bridge.ex) * 0.5;
+  const midZ = (bridge.sz + bridge.ez) * 0.5;
+  assert.equal(isPointWalkable(midX, midZ, arch), true);
+  assert.equal(isPointWalkable(targetIsl.cx, targetIsl.cz, arch), true);
+
+  // Bridge elevation is 0 on islands and peaks at BRIDGE_ARCH_HEIGHT in the middle
+  assert.equal(getBridgeElevation(0, 0, arch), 0);
+  const midElev = getBridgeElevation(midX, midZ, arch);
+  assert.ok(midElev > BRIDGE_ARCH_HEIGHT * 0.9 && midElev <= BRIDGE_ARCH_HEIGHT + 1e-6);
+
+  // Out-of-bounds ocean point clamps back onto walkable archipelago
+  const clamped = clampToArchipelago(140, 140, arch);
+  assert.equal(isPointWalkable(clamped.x, clamped.z, arch), true);
+
+  assert.equal(getIslandAtPosition(0, 0, arch).id, 'home');
+  assert.equal(getIslandAtPosition(midX, midZ, arch).id, 'bridge');
+  assert.equal(getIslandAtPosition(targetIsl.cx, targetIsl.cz, arch).id, targetIsl.id);
+});
+
+test('database.rules.json permits archipelago player coordinates in [-150, 150]', () => {
+  const rulesJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'database.rules.json'), 'utf8'));
+  const playerRules = rulesJson.rules.couple_farms['$farmCode'].players['$pid'];
+  assert.ok(playerRules.x['.validate'].includes('-150'));
+  assert.ok(playerRules.x['.validate'].includes('150'));
+  assert.ok(playerRules.z['.validate'].includes('-150'));
+  assert.ok(playerRules.z['.validate'].includes('150'));
 });

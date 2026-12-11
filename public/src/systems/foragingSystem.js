@@ -12,13 +12,36 @@ const pickedKeys = new Set();
 let lastCycleKey = -1;
 
 export function syncForage(now = Date.now()) {
-  const spawns = getActiveForageSpawns(now, FORAGE_RESPAWN_MS, FORAGE_SPOTS.length);
-  const currentCycle = spawns.length > 0 ? spawns[0].cycleKey : -1;
+  const islands = AppState.archipelago?.islands || [{ id: 'home', cx: 0, cz: 0 }];
+  const allSpawns = [];
+  let currentCycle = -1;
+
+  islands.forEach((isl, idx) => {
+    const islandSpawns = getActiveForageSpawns(
+      now + idx * 1337,
+      FORAGE_RESPAWN_MS,
+      FORAGE_SPOTS.length
+    );
+    const limited = idx === 0 ? islandSpawns : islandSpawns.slice(0, 3);
+    limited.forEach((s) => {
+      if (currentCycle === -1 && idx === 0) currentCycle = s.cycleKey;
+      const base = FORAGE_SPOTS[s.spotIndex];
+      if (!base) return;
+      allSpawns.push({
+        ...s,
+        spotKey: `${isl.id}_${s.spotKey}`,
+        islandId: isl.id,
+        x: isl.cx + base.x,
+        z: isl.cz + base.z
+      });
+    });
+  });
+
   if (currentCycle !== lastCycleKey) {
     pickedKeys.clear();
     lastCycleKey = currentCycle;
   }
-  const visible = spawns.filter((s) => !pickedKeys.has(s.spotKey));
+  const visible = allSpawns.filter((s) => !pickedKeys.has(s.spotKey));
   syncForageMeshes(visible);
 }
 

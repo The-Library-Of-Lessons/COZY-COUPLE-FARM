@@ -1,7 +1,8 @@
 import { HATS, OUTFIT_COLORS, RANDOM_CODE_WORDS } from '../config/catalogs.js';
 import { STORAGE_KEYS } from '../config/constants.js';
+import { isPointWalkable } from '../core/archipelago.js';
 import { sanitizeFarmCode, sanitizePlayerName } from '../core/schema.js';
-import { AppState, emit, safeStorageGet, safeStorageSet } from '../core/store.js';
+import { AppState, emit, refreshArchipelago, safeStorageGet, safeStorageSet } from '../core/store.js';
 import * as storage from '../net/storage.js';
 import { SoundFX } from '../systems/audioSystem.js';
 import { spawnDemoBot } from '../systems/botSystem.js';
@@ -174,6 +175,11 @@ function stopLobbyRoomSubscription() {
 
 function enterWorld() {
   stopLobbyRoomSubscription();
+  const arch = refreshArchipelago(AppState.farmCode);
+  if (!isPointWalkable(AppState.localPlayer.x, AppState.localPlayer.z, arch)) {
+    AppState.localPlayer.x = 0.2;
+    AppState.localPlayer.z = 4.2;
+  }
   rebuildLocalAvatar();
   syncAllPlotMeshes(storage.getServerNow());
   document.getElementById('lobby-modal').classList.add('hidden');

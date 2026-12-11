@@ -62,9 +62,9 @@ export function initScene(canvas, themeId) {
   const theme = getTheme(themeId);
   scene = new THREE.Scene();
   scene.background = new THREE.Color(theme.sky);
-  scene.fog = new THREE.Fog(theme.fog, 28, 60);
+  scene.fog = new THREE.Fog(theme.fog, 42, 118);
 
-  camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 120);
+  camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 240);
   camera.position.set(0, 12.5, 13.5);
   camera.lookAt(0, 0, 0);
 
@@ -79,12 +79,13 @@ export function initScene(canvas, themeId) {
   sunLight.shadow.bias = -0.0005;
   sunLight.shadow.camera.near = 2;
   sunLight.shadow.camera.far = 50;
-  const d = 16;
+  const d = 18;
   sunLight.shadow.camera.left = -d;
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
   sunLight.shadow.camera.bottom = -d;
   scene.add(sunLight);
+  scene.add(sunLight.target);
 
   buildSkyDome(theme);
   buildIslandEnvironment(theme);
@@ -97,7 +98,7 @@ export function initScene(canvas, themeId) {
 function buildSkyDome(theme) {
   skyDomeTex = createSkyDomeTexture(theme.skyZenith || theme.sky, theme.skyHorizon || theme.fog);
   skyDomeMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(68, 24, 16),
+    new THREE.SphereGeometry(180, 24, 16),
     new THREE.MeshBasicMaterial({ map: skyDomeTex, side: THREE.BackSide, fog: false, depthWrite: false })
   );
   scene.add(skyDomeMesh);
@@ -163,8 +164,11 @@ function buildIslandEnvironment(theme) {
 
   // 3. Animated shimmering ocean + shoreline foam ring
   waterTex = getWaterCausticsTexture();
+  waterTex.wrapS = THREE.RepeatWrapping;
+  waterTex.wrapT = THREE.RepeatWrapping;
+  waterTex.repeat.set(28, 28);
   oceanMesh = new THREE.Mesh(
-    new THREE.CircleGeometry(60, 48),
+    new THREE.CircleGeometry(260, 64),
     new THREE.MeshStandardMaterial({
       color: theme.ocean,
       map: waterTex,
@@ -320,9 +324,9 @@ function buildIslandEnvironment(theme) {
     scene.add(fg);
   }
 
-  // Puffy drifting clouds
+  // Puffy drifting clouds spread across the archipelago sky
   const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     const c = new THREE.Group();
     [
       [0, 0.2, 0, 1.15],
@@ -334,7 +338,9 @@ function buildIslandEnvironment(theme) {
       puff.scale.set(1.15, 0.78, 0.95);
       c.add(puff);
     });
-    c.position.set(-20 + i * 8.5, 10.5 + (i % 2) * 1.8, -14 - (i % 3) * 3.5);
+    const ang = (i / 12) * Math.PI * 2;
+    const rad = 18 + (i % 4) * 16;
+    c.position.set(Math.cos(ang) * rad, 11.5 + (i % 3) * 1.8, Math.sin(ang) * rad - 8);
     scene.add(c);
     clouds.push(c);
   }
@@ -475,8 +481,8 @@ export function updateEnvironment(dt, localX, localZ) {
   const t = clock.elapsedTime;
 
   clouds.forEach((c, i) => {
-    c.position.x += dt * (0.35 + i * 0.06);
-    if (c.position.x > 26) c.position.x = -26;
+    c.position.x += dt * (0.35 + i * 0.05);
+    if (c.position.x > 85) c.position.x = -85;
   });
 
   if (waterTex && activeQuality.waterWaves) {
@@ -528,13 +534,19 @@ export function updateEnvironment(dt, localX, localZ) {
   }
 
   if (skyDomeMesh) {
-    skyDomeMesh.position.set(localX * 0.3, 0, localZ * 0.3);
+    skyDomeMesh.position.set(localX, 0, localZ);
+  }
+
+  if (sunLight) {
+    sunLight.position.set(localX + 12, 20, localZ + 10);
+    sunLight.target.position.set(localX, 0, localZ);
+    sunLight.target.updateMatrixWorld();
   }
 
   if (camera) {
-    camera.position.x += (localX * 0.72 - camera.position.x) * 0.08;
+    camera.position.x += (localX - camera.position.x) * 0.08;
     camera.position.z += (localZ + 11.2 - camera.position.z) * 0.08;
-    camera.lookAt(localX * 0.75, 0.6, localZ - 0.6);
+    camera.lookAt(localX, 0.6, localZ - 0.6);
   }
 
   for (let i = particles.length - 1; i >= 0; i--) {

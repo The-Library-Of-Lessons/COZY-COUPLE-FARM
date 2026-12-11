@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getBridgeElevation } from '../core/archipelago.js';
 import { AppState } from '../core/store.js';
 import { createTextSprite, disposeObject3D, getSharedGeometry, getSharedMaterial } from './assetCache.js';
 import { disposeSceneChild, getScene } from './sceneManager.js';
@@ -266,7 +267,7 @@ export function showAvatarBubble(id, text) {
   avatar.userData.bubbleUntil = Date.now() + 3400;
 }
 
-function animateAvatar(avatar, isWalking, t, anim = 'idle', isHoldingHands = false) {
+function animateAvatar(avatar, isWalking, t, anim = 'idle', isHoldingHands = false, baseY = 0) {
   if (!avatar || !avatar.userData) return;
   const u = avatar.userData;
   if (isWalking) {
@@ -276,42 +277,42 @@ function animateAvatar(avatar, isWalking, t, anim = 'idle', isHoldingHands = fal
     u.leftArm.rotation.x = -swing * 0.8;
     u.rightArm.rotation.x = isHoldingHands ? -0.55 : swing * 0.8;
     u.rightArm.rotation.z = isHoldingHands ? 0.35 : 0;
-    avatar.position.y = Math.abs(Math.sin(t * 12)) * 0.12;
+    avatar.position.y = baseY + Math.abs(Math.sin(t * 12)) * 0.12;
   } else if (anim === 'dance') {
     u.leftLeg.rotation.x = Math.sin(t * 10) * 0.25;
     u.rightLeg.rotation.x = -Math.sin(t * 10) * 0.25;
     u.leftArm.rotation.x = -2.2 + Math.sin(t * 10) * 0.45;
     u.rightArm.rotation.x = -2.2 - Math.sin(t * 10) * 0.45;
     u.rightArm.rotation.z = 0;
-    avatar.position.y = Math.abs(Math.sin(t * 10)) * 0.22;
+    avatar.position.y = baseY + Math.abs(Math.sin(t * 10)) * 0.22;
   } else if (anim === 'wave') {
     u.leftLeg.rotation.x *= 0.8;
     u.rightLeg.rotation.x *= 0.8;
     u.leftArm.rotation.x *= 0.8;
     u.rightArm.rotation.x = -2.4;
     u.rightArm.rotation.z = 0.25 + Math.sin(t * 14) * 0.45;
-    avatar.position.y = 0;
+    avatar.position.y = baseY;
   } else if (anim === 'sleepy') {
     u.leftLeg.rotation.x *= 0.8;
     u.rightLeg.rotation.x *= 0.8;
     u.leftArm.rotation.x *= 0.8;
     u.rightArm.rotation.x *= 0.8;
     u.rightArm.rotation.z = 0;
-    avatar.position.y = Math.sin(t * 2.2) * 0.04;
+    avatar.position.y = baseY + Math.sin(t * 2.2) * 0.04;
   } else if (anim === 'hug') {
     u.leftLeg.rotation.x *= 0.8;
     u.rightLeg.rotation.x *= 0.8;
     u.leftArm.rotation.x = -1.1;
     u.rightArm.rotation.x = -1.1;
     u.rightArm.rotation.z = -0.2;
-    avatar.position.y = 0.04;
+    avatar.position.y = baseY + 0.04;
   } else {
     u.leftLeg.rotation.x *= 0.8;
     u.rightLeg.rotation.x *= 0.8;
     u.leftArm.rotation.x *= 0.8;
     u.rightArm.rotation.x = isHoldingHands ? -0.55 : u.rightArm.rotation.x * 0.8;
     u.rightArm.rotation.z = isHoldingHands ? 0.35 : 0;
-    avatar.position.y = 0;
+    avatar.position.y = baseY;
   }
 
   if (u.bubble && Date.now() > u.bubbleUntil) {
@@ -323,11 +324,13 @@ function animateAvatar(avatar, isWalking, t, anim = 'idle', isHoldingHands = fal
 
 export function updateAvatars(dt, t, isLocalMoving) {
   const lp = AppState.localPlayer;
+  const arch = AppState.archipelago;
   if (localAvatar) {
     localAvatar.position.x = lp.x;
     localAvatar.position.z = lp.z;
     localAvatar.rotation.y = lp.rotY;
-    animateAvatar(localAvatar, isLocalMoving, t, lp.anim, Boolean(lp.holdingWith));
+    const localBaseY = getBridgeElevation(lp.x, lp.z, arch);
+    animateAvatar(localAvatar, isLocalMoving, t, lp.anim, Boolean(lp.holdingWith), localBaseY);
   }
 
   Object.entries(AppState.remotePlayers).forEach(([id, rp]) => {
@@ -343,6 +346,7 @@ export function updateAvatars(dt, t, isLocalMoving) {
     av.rotation.y = rp.rotY;
     const moved = Math.hypot(rp.x - oldX, rp.z - oldZ) > 0.008 || rp.anim === 'walk';
     const holding = Boolean(rp.holdingWith || lp.holdingWith === id);
-    animateAvatar(av, moved, t, rp.anim, holding);
+    const remoteBaseY = getBridgeElevation(rp.x, rp.z, arch);
+    animateAvatar(av, moved, t, rp.anim, holding, remoteBaseY);
   });
 }

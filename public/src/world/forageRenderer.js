@@ -108,7 +108,10 @@ export function syncForageMeshes(activeSpawns) {
 
   activeSpawns.forEach((sp) => {
     if (forageObjects[sp.spotKey]) return;
-    const coords = FORAGE_SPOTS[sp.spotIndex];
+    const coords =
+      typeof sp.x === 'number' && typeof sp.z === 'number'
+        ? { x: sp.x, z: sp.z }
+        : FORAGE_SPOTS[sp.spotIndex];
     if (!coords) return;
     const built = createForageMesh(sp.itemId, coords.x, coords.z);
     scene.add(built.root);

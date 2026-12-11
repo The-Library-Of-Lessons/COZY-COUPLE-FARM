@@ -1,5 +1,6 @@
 import { DEFAULT_QUALITY_ID, QUALITY_PRESETS, STORAGE_KEYS } from '../config/constants.js';
 import { DEFAULT_THEME_ID } from '../config/themes.js';
+import { generateArchipelago } from './archipelago.js';
 import { createDefaultFarm } from './schema.js';
 
 export function safeStorageGet(key) {
@@ -56,10 +57,12 @@ export function emit(event, payload) {
 }
 
 const savedQuality = safeStorageGet(STORAGE_KEYS.quality);
+const initialFarmCode = safeStorageGet(STORAGE_KEYS.code) || 'LOVE';
 
 export const AppState = {
   mode: 'offline', // 'online' | 'offline'
-  farmCode: 'LOVE',
+  farmCode: initialFarmCode,
+  archipelago: generateArchipelago(initialFarmCode),
   playerId: getOrCreatePlayerId(),
   selectedSeed: 'radish',
   themeId: safeStorageGet(STORAGE_KEYS.theme) || DEFAULT_THEME_ID,
@@ -107,3 +110,10 @@ export const AppState = {
   openRooms: [],
   currentTarget: null
 };
+
+export function refreshArchipelago(farmCode) {
+  const code = farmCode || AppState.farmCode || 'LOVE';
+  AppState.archipelago = generateArchipelago(code);
+  emit('archipelago:changed', AppState.archipelago);
+  return AppState.archipelago;
+}

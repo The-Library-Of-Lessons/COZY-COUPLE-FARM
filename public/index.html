@@ -186,6 +186,14 @@
       <span id="partner-pointer-name">Partner</span>
     </div>
 
+    <!-- Storybook Archipelago Minimap (Tap to Expand/Collapse) -->
+    <div id="minimap-backdrop" class="hidden fixed inset-0 z-30 bg-emerald-950/50 backdrop-blur-xs pointer-auto"></div>
+    <button id="minimap-container" type="button" class="minimap-frame pointer-auto" title="Tap to expand/collapse Island Map" aria-label="Toggle Island Minimap">
+      <canvas id="minimap-canvas" width="240" height="240" class="w-full h-full block"></canvas>
+      <div id="minimap-location-label" class="minimap-label">🏡 Home Island</div>
+      <span id="minimap-toggle-icon" class="minimap-zoom-badge">🔍</span>
+    </button>
+
     <!-- Bottom-Left: Virtual Joystick -->
     <div id="joystick-zone" class="joystick-zone pointer-auto">
       <div id="joystick-knob" class="joystick-knob"></div>
